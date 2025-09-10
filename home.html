@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Add Employee</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+             background:#2c5d66;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar-custom {
+            background: #6f99a5;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-custom h4 {
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #4B2138);
+            -webkit-background-clip: text;
+            background-clip: text;
+            /* for Firefox */
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            /* fallback */
+            display: inline-block;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(90deg, #4B2138);
+            color: #fff;
+            border: none;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+           background: #13738e;
+;
+
+        }
+
+        .logout-btn {
+            background: #ff4d4f;
+            border: none;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .container-custom {
+            margin-top: 50px;
+        }
+
+        .card-custom {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .form-control:focus {
+            border-color: #ec4899;
+            box-shadow: 0 0 5px rgba(236, 72, 153, 0.4);
+        }
+
+        .image-side img {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        #searchResult {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .welcome-section {
+            background: rgba(30, 28, 75, 0.2);
+            padding: 3rem;
+            color: #fff;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    
+    <div class="navbar-custom">
+        <h4 class="gradient-text">Welcome, <span id="userName" >User</span></h4>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container container-custom">
+        <div class="row align-items-start g-4">
+
+            
+       
+
+
+
+            
+            <div class="col-md-4 justify-center align-center ">
+                <div class="card-custom">
+                    <h3 class="text-center mb-4">Add Employee</h3>
+                    <form id="addForm" onsubmit="addEmployee(event)">
+                        <div class="mb-3"><input id="empId" type="text" class="form-control" placeholder="Employee ID"
+                                required></div>
+                        <div class="mb-3"><input id="empName" type="text" class="form-control"
+                                placeholder="Employee Name" required></div>
+                        <div class="mb-3"><input id="empAddress" type="text" class="form-control" placeholder="Location"
+                                required></div>
+                        <div class="mb-3"><input id="empDesignation" type="text" class="form-control"
+                                placeholder="Department" required></div>
+                        <div class="mb-3"><input id="empExperience" type="number" class="form-control"
+                                placeholder="Experience" required></div>
+                        <div class="mb-4"><input id="empSalary" type="number" class="form-control"
+                                placeholder="Employee Salary" required></div>
+                        <button type="submit" class="btn btn-gradient w-100 py-2 rounded-pill">Add Employee</button>
+                    </form>
+                </div>
+            </div>
+
+           
+            <div class="col-md-4">
+                <div class="card-custom">
+                    <h3 class="text-center mb-4">Search Employee</h3>
+                    <form onsubmit="searchEmployee(event)">
+                        <div class="input-group mb-3">
+                            <input id="searchId" type="text" class="form-control" placeholder="Enter Employee ID"
+                                required>
+                            <button class="btn btn-gradient rounded-end" type="submit">Search</button>
+                        </div>
+                    </form>
+                    <div id="searchResult" class="mt-3 text-center">No search performed yet.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+       
+        if (!localStorage.getItem("isLoggedIn")) {
+            window.location.href = "login.html";
+        }
+
+const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+if (currentUser) {
+    const name = currentUser.firstName
+        ? currentUser.firstName + (currentUser.lastName ? " " + currentUser.lastName : "")
+        : currentUser.email; 
+
+    document.getElementById("userName").textContent = name;
+    document.getElementById("welcomeUser").textContent = name;
+}
+
+        // Add employee
+        function addEmployee(e) {
+            e.preventDefault();
+            const employee = {
+                id: empId.value.trim(),
+                name: empName.value.trim(),
+                address: empAddress.value.trim(),
+                designation: empDesignation.value.trim(),
+                experience: empExperience.value.trim(),
+                salary: empSalary.value.trim()
+            };
+            let employees = JSON.parse(localStorage.getItem("employees")) || [];
+            if (employees.some(emp => emp.id === employee.id)) { alert("Employee ID exists!"); return; }
+            employees.push(employee);
+            localStorage.setItem("employees", JSON.stringify(employees));
+            alert("Employee Added!");
+            document.getElementById("addForm").reset();
+        
+        }
+        function searchEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById("searchId").value.trim();
+            let employees = JSON.parse(localStorage.getItem("employees")) || [];
+            let emp = employees.find(e => e.id === id);
+            const resultDiv = document.getElementById("searchResult");
+            if (emp) {
+                resultDiv.innerHTML = `<p><strong>Name:</strong> ${emp.name}</p>
+                             <p><strong>Address:</strong> ${emp.address}</p>
+                             <p><strong>Designation:</strong> ${emp.designation}</p>
+                             <p><strong>Experience:</strong> ${emp.experience} years</p>
+                             <p><strong>Salary:</strong> ${Number(emp.salary).toLocaleString()}</p>`;
+            } else resultDiv.innerHTML = `<p style="color:#ff4d4f;">❌ Employee not found!</p>`;
+        }
+    
+
+        function logout() {
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("currentUser");
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+
+</html>
